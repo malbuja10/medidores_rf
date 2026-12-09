@@ -62,21 +62,36 @@ sudo apt install php8.3-pgsql
 
 # 5. Apache
 sudo a2enmod headers
-sudo htpasswd -c /etc/apache2/.htpasswd_medidores_rf admin
-sudo cp deploy/apache/medidores_rf.minkafab.com.conf /etc/apache2/sites-available/
-sudo a2ensite medidores_rf.minkafab.com
+sudo apt install apache2-utils     # si no existe el comando htpasswd
+sudo htpasswd -c /etc/apache2/.htpasswd_medidores_rf admin   # -c solo la primera vez
+sudo cp deploy/apache/medidores-rf.minkafab.com.conf /etc/apache2/sites-available/
+sudo a2ensite medidores-rf.minkafab.com
 sudo apachectl configtest && sudo systemctl reload apache2
 ```
 
 Revise en `/etc/apache2/sites-available/` cómo está configurado `ordenes.minkafab.com`: si usa PHP-FPM, descomente el bloque `FilesMatch` del vhost.
 
-### DNS y HTTPS — importante sobre el guion bajo
+### Dominio, DNS y HTTPS
 
-`medidores_rf` contiene un guion bajo (`_`). Los nombres de host con `_` no son válidos según el estándar, y **Let's Encrypt no emite certificados para ellos**, por lo que `certbot` fallará para `medidores_rf.minkafab.com`. Se recomienda usar **`medidores-rf.minkafab.com`** (con guion): solo hay que cambiar `ServerName` en el vhost y crear ese registro DNS. Después:
+El sitio se publica en **`medidores-rf.minkafab.com`** (con guion). No se usa `medidores_rf` porque los nombres de host con guion bajo no son válidos y Let's Encrypt no emite certificados para ellos. El guion bajo solo se mantiene en nombres internos (carpeta `/var/www/medidores_rf`, base de datos, usuario, archivo de claves y logs), donde no causa problemas.
+
+1. Crear en el DNS de `minkafab.com` el registro `medidores-rf` apuntando al mismo servidor que `ordenes`.
+2. Activar HTTPS:
 
 ```bash
 sudo certbot --apache -d medidores-rf.minkafab.com
 ```
+
+### Solución de problemas
+
+Si la página muestra *"Ocurrió un error interno"*, revise el log:
+
+```bash
+sudo tail -n 30 /var/log/apache2/medidores_rf_error.log
+```
+
+- `password authentication failed for user "medidores_rf"`: la clave de PostgreSQL no coincide con la de `config/config.php`. Asígnela con `sudo -u postgres psql -c "\password medidores_rf"` y ponga la misma en `config/config.php`.
+- `could not find driver`: instale `php8.3-pgsql` y reinicie Apache (y PHP-FPM si se usa).
 
 ### Datos de prueba (opcional, solo en desarrollo)
 
