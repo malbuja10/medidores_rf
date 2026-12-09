@@ -9,7 +9,7 @@
     var centro = JSON.parse(div.dataset.centro);
     var mapa = L.map('mapa', { preferCanvas: true }).setView([centro.lat, centro.lon], centro.zoom);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(mapa);
