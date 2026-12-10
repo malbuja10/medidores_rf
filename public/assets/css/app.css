@@ -125,6 +125,7 @@ label.check input { padding: 0; }
 .popup-medidor table { border-collapse: collapse; margin-bottom: 6px; }
 .popup-medidor th { text-align: left; color: var(--suave); font-weight: 600; padding: 2px 10px 2px 0; vertical-align: top; }
 .popup-medidor td { padding: 2px 0; }
+.popup-medidor .popup-nota { margin: 0 0 6px; color: var(--suave); font-size: 12px; }
 
 @media (max-width: 640px) {
     main { padding: 14px; }
