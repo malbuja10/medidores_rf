@@ -25,7 +25,7 @@ SELECT 'CREATE DATABASE medidores_rf OWNER medidores_rf ENCODING ''UTF8'''
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'medidores_rf')
 \gexec
 
--- Zona horaria por defecto de la base (fecha_hora se guarda sin zona).
+-- Zona horaria en que se muestran las fechas (fecha_hora es TIMESTAMPTZ).
 -- Ajústela a la zona de las lecturas; debe coincidir con config.php.
 ALTER DATABASE medidores_rf SET timezone TO 'America/Guayaquil';
 
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS medidor_rf (
 CREATE TABLE IF NOT EXISTS consumo_medidor_rf (
     numero      VARCHAR(30)    NOT NULL
                 REFERENCES medidor_rf (numero) ON UPDATE CASCADE ON DELETE RESTRICT,
-    fecha_hora  TIMESTAMP      NOT NULL,
+    fecha_hora  TIMESTAMPTZ    NOT NULL,   -- con zona horaria: el gateway envía UTC
     kw_hora     NUMERIC(14, 3) NOT NULL,
     PRIMARY KEY (numero, fecha_hora)
 );

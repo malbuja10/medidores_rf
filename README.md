@@ -28,6 +28,7 @@ public/                      DocumentRoot de Apache (solo esto queda expuesto)
   assets/                    CSS, JS y Leaflet
 sql/01_esquema.sql           Usuario, base de datos, tablas, índices y vista
 sql/02_datos_prueba.sql      Datos de prueba (opcional)
+sql/03_fecha_hora_con_zona.sql  Migración: fecha_hora a TIMESTAMPTZ (instalaciones anteriores)
 deploy/apache/               VirtualHost de Apache
 ```
 
@@ -35,8 +36,14 @@ deploy/apache/               VirtualHost de Apache
 
 ```sql
 medidor_rf         (numero PK, marca, latitud, longitud, estado 'activo'|'inactivo')
-consumo_medidor_rf (numero FK → medidor_rf, fecha_hora, kw_hora)  PK (numero, fecha_hora)
+consumo_medidor_rf (numero FK → medidor_rf, fecha_hora TIMESTAMPTZ, kw_hora)  PK (numero, fecha_hora)
 v_ultima_lectura_rf  -- vista: cada medidor con su última lectura
+```
+
+`fecha_hora` es `TIMESTAMPTZ` (con zona horaria): el gateway guarda las lecturas en UTC y el panel las muestra en la hora local configurada (`America/Guayaquil`). En una base creada antes de este cambio, aplicar una sola vez:
+
+```bash
+sudo -u postgres psql -d medidores_rf -f sql/03_fecha_hora_con_zona.sql
 ```
 
 Si las tablas ya existen en el servidor, `01_esquema.sql` no las modifica (usa `IF NOT EXISTS`); solo crea la vista y lo que falte. La vista necesita las columnas indicadas arriba.
